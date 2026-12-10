@@ -138,7 +138,7 @@ pub fn verus_exec_expr(input: proc_macro::TokenStream) -> proc_macro::TokenStrea
     syntax::rewrite_expr(cfg_erase(), false, input)
 }
 
-#[cfg(verus_keep_ghost)]
+#[cfg(all(verus_keep_ghost, not(verus_in_vscode)))]
 pub(crate) fn cfg_erase() -> EraseGhost {
     let ts: proc_macro::TokenStream = quote::quote! { ::core::cfg!(verus_keep_ghost_body) }.into();
     let ts_stubs: proc_macro::TokenStream = quote::quote! { ::core::cfg!(verus_keep_ghost) }.into();
@@ -158,7 +158,12 @@ pub(crate) fn cfg_erase() -> EraseGhost {
     }
 }
 
-#[cfg(not(verus_keep_ghost))]
+#[cfg(verus_in_vscode)]
+pub(crate) fn cfg_erase() -> EraseGhost {
+    return EraseGhost::Keep;
+}
+
+#[cfg(not(any(verus_keep_ghost, verus_in_vscode)))]
 pub(crate) fn cfg_erase() -> EraseGhost {
     EraseGhost::EraseAll
 }

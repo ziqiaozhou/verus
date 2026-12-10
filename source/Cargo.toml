@@ -114,6 +114,7 @@ vir = { path = "vir" }
 unexpected_cfgs = { level = "warn", check-cfg = [
     'cfg(verus_keep_ghost)',
     'cfg(verus_verify_core)',
+    'cfg(verus_in_vscode)',
 ] }
 
 [workspace.lints.clippy]
