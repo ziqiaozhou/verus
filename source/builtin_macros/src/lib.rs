@@ -140,6 +140,11 @@ pub fn verus_exec_expr(input: proc_macro::TokenStream) -> proc_macro::TokenStrea
 
 #[cfg(verus_keep_ghost)]
 pub(crate) fn cfg_erase() -> EraseGhost {
+    // rust-analyzer cannot evaluate cfg! through the proc-macro bridge.
+    if std::env::var("VERUS_RUST_ANALYZER").as_deref() == Ok("1") {
+        return EraseGhost::Keep;
+    }
+
     let ts: proc_macro::TokenStream = quote::quote! { ::core::cfg!(verus_keep_ghost_body) }.into();
     let ts_stubs: proc_macro::TokenStream = quote::quote! { ::core::cfg!(verus_keep_ghost) }.into();
     let (bool_ts, bool_ts_stubs) = match (ts.expand_expr(), ts_stubs.expand_expr()) {
